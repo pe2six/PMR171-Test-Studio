@@ -1,40 +1,52 @@
 # PMR-171 Test Studio
 
-An independent experimental virtual PMR-171 firmware test environment for the OpenPMR community. It runs firmware in Renode and supports virtual front-panel controls, firmware comparison, automated receive tests, recorded I/Q, digital mode decoding and theme editing. It is not the official OpenPMR firmware project or a firmware updater.
+An independent experimental local virtual PMR-171 firmware test environment for the OpenPMR community. Studio runs application firmware in Renode; the actual firmware draws the virtual LCD and processes receive signals. It is not the official OpenPMR firmware project, a firmware editor or updater, or a physical RF or calibration instrument.
 
-## Current community preview: v1.3.16
+## Current community preview: v1.3.21
 
-- [Release notes and all downloads](https://github.com/pe2six/PMR171-Test-Studio/releases/tag/v1.3.16)
-- [Complete Linux Community Candidate ZIP](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.16/PMR171-Test-Studio-1.3.16-Community-Candidate.zip)
-- [Real KiwiSDR FT8 verification pack](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.16/PMR171-1.3.16-Real-KiwiSDR-FT8-Verification.zip)
-- [SHA-256 checksums](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.16/SHA256SUMS.txt)
+- [Release notes and all downloads](https://github.com/pe2six/PMR171-Test-Studio/releases/tag/v1.3.21)
+- [Complete Linux candidate ZIP](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.21/PMR171-Test-Studio-1.3.21-Focused-Receive-Linux-Candidate.zip)
+- [Universal AMD64 installer (.deb)](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.21/pmr171-emulator_1.3.21-1_amd64.deb)
+- [OpenPMR test.19 compatibility evidence (Studio 1.3.20)](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.21/PMR171-Test-Studio-1.3.20-OpenPMR-test19-Compatibility.zip)
+- [SHA-256 checksums](https://github.com/pe2six/PMR171-Test-Studio/releases/download/v1.3.21/SHA256SUMS.txt)
 
 ### Highlights
 
-- Integrated KiwiSDR capture with 42 selectable receivers, region filtering and manual URL entry; KiwiClient is included in the installer.
-- Receive-only I/Q replay up to 120 seconds, firmware PCM audio export and A/B comparisons.
-- Synchronized FT8 testing, manual replay for additional digital modes, front-panel controls, improved navigation, desktop launcher and read-only calibration inspection.
-- A real 7.074 MHz KiwiSDR I/Q recording replayed through exact OpenPMR test.16 produced eight visible native FT8 messages, seven matching an independent host decoder; all 720,000 I/Q frames arrived with zero DMA errors. This verifies the virtual decode path, not physical RF sensitivity.
-- USB update functionality is intentionally removed. Use official OpenPMR update procedures for a physical radio.
+- Firmware-led receive, native virtual controls, saved WAV/IQ or authorized KiwiSDR capture and replay; 42 receiver directory entries with filtering and manual URL.
+- Automatic FT8/FT4 slot synchronization when the native screen and timestamp/recording permit it. Longer receive replay and audio A/B comparison.
+- 19-mode receive selection matrix across 2 m and 70 cm; firmware comparison, modeled receive checks and diagnostic JSON.
+- Virtual USB CDC receive tuning/readback for compatible manual-port clients. Companion/Dashboard GUI validation and read-only settings descriptors are outstanding.
+- Universal Linux AMD64 installer, desktop launcher and five-language navigation.
+- Theme editor, updater UI and unqualified legacy options removed to keep the environment focused.
 
-### Headless FT8 regression testing
+Thanks to Matt (@picocryptfan) and the OpenPMR development team for their valuable feedback, technical input and cooperation, including the Renode USB model findings and receive-testing priorities.
 
-The installed `pmr171-replay` command works independently of the browser:
+### Latest verified firmware
+
+[OpenPMR test.19](https://github.com/picocryptfan/openpmr/releases/tag/v1.0-beta1-test.19) was successfully exercised with Studio 1.3.20: 38/38 supported native mode/frequency pairs, eight native FT8 messages from a real recorded KiwiSDR slot, synthetic FT4 decoding and virtual USB native readback. The 1.3.21 cleanup passed targeted regression checks with test.19: native browser FT8 (eight messages, 720,000 frames, zero DMA errors), 433 MHz LSB readback and UI/navigation in five languages. The two FreeDV cases are no longer applicable; mode selection and decode performance are different checks.
+
+### Install and run
+
+The universal .deb targets Debian 12/13 and Ubuntu 22.04/24.04/26.04 (64-bit Intel/AMD; dependency resolution previously verified, not native installation on every distro). Download the raw firmware separately from [OpenPMR](https://github.com/picocryptfan/openpmr/releases). Stop an earlier Studio instance, then install from the download folder:
+
+```bash
+sudo apt update
+sudo apt install ./pmr171-emulator_1.3.21-1_amd64.deb
+pmr171-emulator
+```
+
+Use sudo only for APT. See the complete ZIP for installation instructions, editable package source, verification reports and third-party notices. Windows and online builds are outside this Linux preview.
+
+Headless FT8 regression testing remains available:
 
 ```bash
 pmr171-replay FW-NEW.bin slot.iq --output ft8-test
 ```
 
-Supply a raw firmware BIN and one 15-second 48 kHz S16LE I/Q slot at the virtual codec IF. The output includes a native LCD screenshot and JSON receipt. Inspect the screenshot for actual decoding; a successful transport receipt alone is not a decoder verdict.
+Use a raw firmware BIN and one aligned 15-second 48 kHz S16LE I/Q slot at virtual codec IF. Inspect the native LCD screenshot: successful I/Q delivery alone is not a decoder verdict.
 
-## Compatibility and installation
+## Limitations
 
-The Linux community package targets Debian 12/13 and Ubuntu 22.04 on 64-bit Intel/AMD. Ubuntu 22.04 installation of 1.3.16 was confirmed by the author; the exact Debian and Ubuntu package launchers were tested on a Linux cloud host. Debian 12 container support was independently reported for 1.3.11. The standalone HTML colour editor also works in modern Windows browsers; the Linux virtual radio itself is not a Windows application.
+This is virtual receive and software testing. It does not certify physical RF, transmit power or protection, GPS hardware operation, safe flashing or calibration. Do not select a real radio's serial port. No firmware BINs, private recordings or private PCB photographs are redistributed. Older releases remain available under [Releases](https://github.com/pe2six/PMR171-Test-Studio/releases).
 
-Download the firmware BIN separately from [OpenPMR](https://github.com/picocryptfan/openpmr/releases). The tested reference is [test.16](https://github.com/picocryptfan/openpmr/releases/tag/v1.0-beta1-test.16). See the Community ZIP for installation instructions, editable package source, verification reports and third-party notices. Older releases remain available on the [Releases page](https://github.com/pe2six/PMR171-Test-Studio/releases).
-
-## Important limitations
-
-Virtual results do not certify physical RF behaviour, transmit power, protection, calibration migration or safe flashing. Keep virtual theme outputs in the virtual environment. No firmware BINs or private PCB photographs are redistributed.
-
-Please include the Studio version, OS, firmware SHA-256, steps and reviewed diagnostic JSON or screenshots when reporting issues. Do not share calibration, EEPROM dumps or unpublished firmware.
+Please report Studio version, OS, firmware SHA-256, steps and reviewed JSON/screenshots. Do not share private calibration or unpublished firmware.
